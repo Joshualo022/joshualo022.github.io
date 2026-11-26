@@ -1,0 +1,405 @@
+:root {
+  --ink: #111111;
+  --muted: #5c5c5c;
+  --faint: #8a8a8a;
+  --line: #e5e5e5;
+  --band: #f5f5f5;
+  --paper: #ffffff;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --gutter: max(5vw, 20px);
+  --measure: 62ch;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Hero: the photo carries the page's color */
+
+/*
+  The stage is the photo's own 2000x1126 box, scaled to cover the hero and
+  anchored 50% across / 70% down (what object-fit: cover did before). Both
+  photos fill it exactly and the name is placed in photo coordinates, so the
+  cutout and the name stay locked to the same spot on every screen size.
+*/
+.hero {
+  --stage-w: max(100cqw, 177.62cqh); /* 2000 / 1126 */
+  --stage-h: max(100cqh, 56.3cqw); /* 1126 / 2000 */
+  --stage-top: calc((100cqh - var(--stage-h)) * 0.7);
+  --scroll: 0px;
+  position: relative;
+  height: 100svh;
+  min-height: 540px;
+  container-type: size;
+  color: #fff;
+  overflow: hidden;
+  background: #1f4f9a;
+}
+.stage-photo {
+  position: absolute;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  left: calc((100cqw - var(--stage-w)) * 0.5);
+  top: var(--stage-top);
+}
+.stage-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Deeper layers lag behind the page; the cutout scrolls with it. */
+.layer-back {
+  transform: translate3d(0, calc(var(--scroll) * 0.3), 0);
+  will-change: transform;
+}
+.title {
+  transform: translate3d(0, calc(var(--scroll) * 0.15), 0);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer-back,
+  .title {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 24px var(--gutter);
+  font-size: 14px;
+}
+.nav div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.nav a {
+  text-decoration: none;
+}
+.nav a:hover {
+  text-decoration: underline;
+}
+
+/*
+  Magazine-cover name, placed in photo coordinates. In hero-fg.png the top of
+  Josh's hat is 61.3% down and his head is centred 50.2% across. The name's
+  baseline sits a little below the hat top, so the hat covers only the bottom
+  edge of the letters, and the name is nudged so the head lands on the right
+  leg of the "h" (measured at 1.243em; the text's centre is at 1.133em).
+*/
+.title {
+  position: absolute;
+  top: 61.3%;
+  left: 0.4%; /* centre at 50.2%, over the head */
+  right: 0;
+  display: flex;
+  justify-content: center;
+  font-size: min(42cqh, 38cqw);
+}
+.title h1 {
+  position: relative;
+  left: -0.11em;
+  /* Line box is 1em tall with the baseline --baseline from its top; pull it up
+     so the baseline lands --overlap below the hat top. */
+  --baseline: 0.839em; /* measured for Instrument Serif at line-height 1 */
+  --overlap: 0.075em;
+  margin-top: calc(var(--overlap) - var(--baseline));
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Tagline: front layer, scrolls with the cutout so nothing covers it. */
+.tagline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  max-width: min(36ch, calc(100cqw - 2 * var(--gutter)));
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Sections */
+
+.sec {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(64px, 9vw, 112px) var(--gutter) 0;
+}
+.sec h2,
+.archive h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(44px, 5.5vw, 60px);
+  line-height: 1;
+  margin-bottom: 28px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  gap: 6px 24px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.row h3 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.row .yr {
+  color: var(--faint);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-top: 3px;
+}
+.row .text,
+.row .meta,
+.row .links,
+.row .shot {
+  grid-column: 1 / -1;
+}
+.row .text {
+  color: var(--muted);
+  max-width: var(--measure);
+}
+.where {
+  color: var(--ink);
+}
+.meta {
+  color: var(--faint);
+  font-size: 14px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.feature h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(36px, 4.5vw, 48px);
+  line-height: 1;
+}
+.feature .yr {
+  padding-top: 14px;
+}
+.shot {
+  display: block;
+  margin: 18px 0 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d0d10;
+}
+.shot img {
+  width: 100%;
+  height: auto;
+}
+
+/* About, with the diabolo */
+
+.band {
+  background: var(--band);
+  margin-top: clamp(64px, 9vw, 112px);
+}
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 32px 56px;
+  align-items: center;
+  padding-bottom: clamp(64px, 9vw, 112px);
+}
+.about-text p {
+  color: #444;
+  max-width: 44ch;
+}
+.about-text p + p {
+  margin-top: 14px;
+}
+
+.game {
+  display: grid;
+  gap: 14px;
+}
+.stage {
+  position: relative;
+  height: clamp(340px, 42vw, 440px);
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.stage-canvas:active {
+  cursor: grabbing;
+}
+.game-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  font-size: 14px;
+}
+.game-status {
+  min-height: 1.6em;
+}
+.game-new {
+  font-weight: 500;
+}
+.dots {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 7px;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid #b5b5b5;
+}
+.dot.on {
+  border-width: 2px;
+}
+.game-count {
+  color: var(--faint);
+}
+.toss {
+  justify-self: end;
+  font: inherit;
+  font-weight: 500;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 18px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.toss:hover {
+  background: #333;
+}
+
+/* Contact */
+
+.contact {
+  padding-bottom: 72px;
+}
+.contact h2 {
+  font-size: clamp(52px, 8vw, 96px);
+  margin-bottom: 14px;
+}
+.contact p {
+  color: var(--muted);
+}
+.contact .mail {
+  margin: 18px 0 10px;
+  font-size: clamp(18px, 2.4vw, 24px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.contact .links {
+  color: var(--ink);
+}
+
+/* Archive page */
+
+.nav-plain {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.archive .sec {
+  padding-bottom: 96px;
+}
+.lede {
+  color: var(--muted);
+  margin-bottom: 32px;
+  max-width: 50ch;
+}
+
+@media (max-width: 760px) {
+  .about {
+    grid-template-columns: 1fr;
+  }}
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .game-bar {
+    grid-template-columns: 1fr;
+  }
+  .toss {
+    justify-self: start;
+  }
+}
