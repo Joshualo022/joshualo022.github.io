@@ -174,9 +174,12 @@ img {
   right: 0;
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   margin: 0 auto;
-  max-width: min(36ch, calc(100cqw - 2 * var(--gutter)));
+  max-width: min(72ch, calc(100cqw - 2 * var(--gutter)));
+  text-wrap: balance;
   text-align: center;
   font-size: 14px;
+  /* On very wide screens the crop puts lighter rock behind it; a soft halo keeps it legible. */
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
 }
 
 /* Sections */
